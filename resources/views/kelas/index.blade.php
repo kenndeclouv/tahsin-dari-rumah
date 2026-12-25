@@ -73,6 +73,7 @@
                                 <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Jadwal</th>
                                 <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Target Pertemuan</th>
                                 <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Raport 3 Bulan</th>
                                 @canany(['kelas:edit', 'kelas:delete', 'presensis:create'])
                                     <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Aksi</th>
                                 @endcanany
@@ -105,6 +106,29 @@
                                             <span class="inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-xs font-medium bg-primary-100 text-primary-800">Selesai</span>
                                         @endif
                                     </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @php
+                                            $raportStatus = $kelasItem->statusRaport3Bulan();
+                                        @endphp
+                                        @if ($raportStatus['state'] === 'due')
+                                            <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+                                                <i class="fa-solid fa-bell text-[10px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
+                                        @elseif ($raportStatus['state'] === 'soon')
+                                            <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                                <i class="fa-solid fa-clock text-[10px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
+                                        @elseif ($raportStatus['state'] === 'done')
+                                            <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                                <i class="fa-solid fa-check text-[10px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700">
+                                                <i class="fa-regular fa-calendar text-[10px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
+                                        @endif
+                                        <span class="block text-[11px] text-gray-400 mt-1">Mulai: {{ $kelasItem->tanggalAwalKelas()->translatedFormat('d M Y') }}</span>
+                                    </td>
                                     @canany(['kelas:edit', 'kelas:delete', 'presensis:create'])
                                         <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
                                             <div class="flex items-center justify-end">
@@ -125,6 +149,14 @@
                                                         </a>
                                                         <a href="{{ route('evaluasi.public', $kelasItem->id) }}" target="_blank" class="flex items-center gap-x-3 py-2 px-3 rounded-lg text-sm text-green-600 hover:bg-green-50 focus:outline-none focus:bg-green-50">
                                                             <i class="fa-solid fa-share-nodes text-green-400"></i> Link Public Rapor
+                                                        </a>
+                                                    @endif
+                                                    <a href="{{ route('raport.create', $kelasItem->id) }}" class="flex items-center gap-x-3 py-2 px-3 rounded-lg text-sm text-sky-700 hover:bg-sky-50 focus:outline-none focus:bg-sky-50">
+                                                        <i class="fa-solid fa-file-pdf text-sky-500"></i> Buat Raport 3 Bulan
+                                                    </a>
+                                                    @if ($kelasItem->raports->isNotEmpty())
+                                                        <a href="{{ route('raport.pdf', $kelasItem->raports->last()->id) }}" class="flex items-center gap-x-3 py-2 px-3 rounded-lg text-sm text-amber-700 hover:bg-amber-50 focus:outline-none focus:bg-amber-50">
+                                                            <i class="fa-solid fa-download text-amber-500"></i> PDF Raport Terakhir
                                                         </a>
                                                     @endif
                                                     @can('kelas:edit')
@@ -148,7 +180,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center">
+                                    <td colspan="7" class="px-6 py-12 text-center">
                                         <div class="flex flex-col justify-center items-center">
                                             <svg class="shrink-0 size-12 text-gray-400 mb-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                                             <p class="text-gray-500 mb-2">Belum ada kelas.</p>

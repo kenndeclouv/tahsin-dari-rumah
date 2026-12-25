@@ -110,6 +110,108 @@
         </div>
     </div>
 
+    @php
+        $raportStatus = $kelas->statusRaport3Bulan();
+    @endphp
+
+    <!-- Raport 3 Bulan Card -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden mb-6">
+        <div class="px-6 py-4 border-b border-gray-200 bg-sky-50 flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <h2 class="text-lg font-semibold text-sky-900 flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-sky-600"></i>
+                    Raport 3 Bulan
+                    @if ($raportStatus['state'] === 'due')
+                        <span class="inline-flex items-center gap-1 py-0.5 px-2.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+                            <i class="fa-solid fa-bell text-[10px]"></i> {{ $raportStatus['label'] }}
+                        </span>
+                    @elseif ($raportStatus['state'] === 'soon')
+                        <span class="inline-flex items-center gap-1 py-0.5 px-2.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-clock text-[10px]"></i> {{ $raportStatus['label'] }}
+                        </span>
+                    @elseif ($raportStatus['state'] === 'done')
+                        <span class="inline-flex items-center gap-1 py-0.5 px-2.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            <i class="fa-solid fa-check text-[10px]"></i> {{ $raportStatus['label'] }}
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 py-0.5 px-2.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">
+                            <i class="fa-regular fa-calendar text-[10px]"></i> {{ $raportStatus['label'] }}
+                        </span>
+                    @endif
+                </h2>
+                <p class="text-xs text-sky-700 mt-1">
+                    Dihitung dari awal kelas: <strong>{{ $kelas->tanggalAwalKelas()->translatedFormat('d F Y') }}</strong>
+                    &bull; Sudah berjalan <strong>{{ $raportStatus['months_elapsed'] }} bulan</strong>
+                    &bull; Target periode ke-{{ $raportStatus['periode_ke'] }}: <strong>{{ $raportStatus['periode_label'] }}</strong>
+                </p>
+            </div>
+            <a href="{{ route('raport.create', ['kelas' => $kelas->id, 'periode_ke' => $raportStatus['periode_ke']]) }}"
+                class="py-2 px-3.5 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 shadow-sm">
+                <i class="fa-solid fa-plus"></i> Buat Raport 3 Bulan
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-white">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Periode</th>
+                        <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Rentang Bulan</th>
+                        <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Nilai (M / A / K)</th>
+                        <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Tgl Raport</th>
+                        <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    @forelse ($kelas->raports as $raportItem)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800">
+                                Raport ke-{{ $raportItem->periode_ke }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ $raportItem->periode_label }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                <span class="font-semibold text-sky-800">{{ $raportItem->nilai_makharijul_huruf }}</span> <span class="text-amber-600 font-bold">{{ $raportItem->predikat_makharijul_huruf }}</span>
+                                &nbsp;/&nbsp;
+                                <span class="font-semibold text-sky-800">{{ $raportItem->nilai_adab }}</span> <span class="text-amber-600 font-bold">{{ $raportItem->predikat_adab }}</span>
+                                &nbsp;/&nbsp;
+                                <span class="font-semibold text-sky-800">{{ $raportItem->nilai_kelancaran }}</span> <span class="text-amber-600 font-bold">{{ $raportItem->predikat_kelancaran }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {{ $raportItem->tanggal_raport_formatted }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium space-x-2">
+                                <a href="{{ route('raport.preview', $raportItem->id) }}" target="_blank" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs hover:bg-gray-50">
+                                    <i class="fa-solid fa-eye"></i> Preview
+                                </a>
+                                <a href="{{ route('raport.pdf', $raportItem->id) }}" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </a>
+                                <a href="{{ route('raport.edit', $raportItem->id) }}" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg border border-gray-200 bg-white text-primary-700 text-xs hover:bg-primary-50">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </a>
+                                <form action="{{ route('raport.destroy', $raportItem->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin menghapus raport ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg border border-red-200 bg-white text-red-600 text-xs hover:bg-red-50">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">
+                                Belum ada raport 3 bulan yang dibuat untuk kelas ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- Presensi History Table -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">

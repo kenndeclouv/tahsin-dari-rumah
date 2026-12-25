@@ -53,7 +53,7 @@ class DashboardController extends Controller
         $mukafaahDiproses = $pengajarId ? Kelas::where('pengajar_id', $pengajarId)
             ->where('payment_status', 'lunas')->count() : 0;
             
-        $daftarKelasAktif = $pengajarId ? Kelas::with('santri')->withCount('presensis')
+        $daftarKelasAktif = $pengajarId ? Kelas::with(['santri', 'raports'])->withCount('presensis')
             ->where('pengajar_id', $pengajarId)
             ->get() : collect();
 

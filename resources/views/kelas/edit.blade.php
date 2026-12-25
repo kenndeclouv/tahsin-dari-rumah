@@ -56,6 +56,12 @@
                         </div>
 
                         <div>
+                            <label class="block text-sm font-medium mb-2">Tanggal Mulai Kelas</label>
+                            <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', $kelas->tanggalAwalKelas()->format('Y-m-d')) }}" class="py-3 px-4 block w-full border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-primary-500">
+                            <p class="mt-1 text-xs text-gray-500">Digunakan sebagai acuan hitung tanda Raport 3 Bulan.</p>
+                        </div>
+
+                        <div>
                             <label class="block text-sm font-medium mb-2">Status Kursus <span class="text-red-500">*</span></label>
                             <x-searchable-select name="status" placeholder="" required="true">
                                 <option value="berjalan" {{ $kelas->status == 'berjalan' ? 'selected' : '' }}>Berjalan</option>

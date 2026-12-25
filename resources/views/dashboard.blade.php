@@ -226,9 +226,21 @@
                             @forelse ($daftarKelasAktif as $kelasItem)
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
+                                        @php
+                                            $raportStatus = $kelasItem->statusRaport3Bulan();
+                                        @endphp
                                         <div class="text-sm font-medium text-gray-800">{{ $kelasItem->santri->nama }}</div>
                                         @if($kelasItem->santri->no_hp)
                                             <div class="text-xs text-gray-500">{{ $kelasItem->santri->no_hp }}</div>
+                                        @endif
+                                        @if ($raportStatus['state'] === 'due')
+                                            <span class="mt-1 inline-flex items-center gap-1 py-0.5 px-2 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">
+                                                <i class="fa-solid fa-bell text-[9px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
+                                        @elseif ($raportStatus['state'] === 'soon')
+                                            <span class="mt-1 inline-flex items-center gap-1 py-0.5 px-2 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                                <i class="fa-solid fa-clock text-[9px]"></i> {{ $raportStatus['label'] }}
+                                            </span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">

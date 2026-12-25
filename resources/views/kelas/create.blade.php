@@ -53,6 +53,12 @@
                                 <option value="16">16 Kali Pertemuan</option>
                             </x-searchable-select>
                         </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tanggal Mulai Kelas</label>
+                            <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', date('Y-m-d')) }}" class="py-3 px-4 block w-full border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-primary-500">
+                            <p class="mt-1 text-xs text-gray-500">Digunakan sebagai acuan hitung tanda Raport 3 Bulan.</p>
+                        </div>
                     </div>
 
 

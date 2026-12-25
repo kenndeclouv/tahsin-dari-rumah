@@ -9,6 +9,7 @@ use App\Http\Controllers\PaketBelajarController;
 use App\Http\Controllers\PengajarController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RaportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SantriController;
 use App\Http\Controllers\UserController;
@@ -19,6 +20,8 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::view('/syarat-ketentuan', 'syarat-ketentuan')->name('syarat-ketentuan');
 Route::view('/kebijakan-privasi', 'kebijakan-privasi')->name('kebijakan-privasi');
 Route::get('/rapor/{kelas}', [EvaluasiController::class, 'publicRapor'])->name('evaluasi.public');
+Route::get('/raport/{raport}/preview', [RaportController::class, 'preview'])->name('raport.preview');
+Route::get('/raport/{raport}/pdf', [RaportController::class, 'publicPdf'])->name('raport.pdf.public');
 
 // ─── Authenticated Routes ─────────────────────────────────────────────────────
 Route::middleware(['auth'])->group(function () {
@@ -41,6 +44,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('kelas/{kelas}/evaluasi/create', [EvaluasiController::class, 'create'])->name('evaluasi.create');
     Route::post('kelas/{kelas}/evaluasi', [EvaluasiController::class, 'store'])->name('evaluasi.store');
     Route::get('kelas/{kelas}/evaluasi', [EvaluasiController::class, 'show'])->name('evaluasi.show');
+
+    // Raport 3 Bulan (PDF)
+    Route::get('kelas/{kelas}/raport/create', [RaportController::class, 'create'])->name('raport.create');
+    Route::post('kelas/{kelas}/raport', [RaportController::class, 'store'])->name('raport.store');
+    Route::get('raport/{raport}/edit', [RaportController::class, 'edit'])->name('raport.edit');
+    Route::put('raport/{raport}', [RaportController::class, 'update'])->name('raport.update');
+    Route::delete('raport/{raport}', [RaportController::class, 'destroy'])->name('raport.destroy');
+    Route::get('raport/{raport}/download', [RaportController::class, 'pdf'])->name('raport.pdf');
 
     // ─── Admin Only ──────────────────────────────────────────────────────────
     Route::resource('santris', SantriController::class);

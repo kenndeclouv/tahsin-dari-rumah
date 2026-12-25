@@ -25,7 +25,7 @@ class KelasController extends Controller
         $search = $request->input('search');
         $status = $request->input('status', 'all');
 
-        $query = Kelas::with(['santri', 'pengajar', 'paketBelajar'])
+        $query = Kelas::with(['santri', 'pengajar', 'paketBelajar', 'raports'])
             ->filterByMonthYear('created_at', $bulan, $tahun)
             ->latest();
 
@@ -72,7 +72,12 @@ class KelasController extends Controller
             'paket_belajar_id' => 'nullable|exists:paket_belajars,id',
             'hari_jam' => 'required|string|max:255',
             'jumlah_pertemuan' => 'required|integer|min:1',
+            'tanggal_mulai' => 'nullable|date',
         ]);
+
+        if (empty($validated['tanggal_mulai'])) {
+            $validated['tanggal_mulai'] = now()->toDateString();
+        }
 
         Kelas::create($validated);
         return redirect()->route('kelas.index')->with('success', 'Data Kelas berhasil ditambahkan.');
@@ -84,7 +89,7 @@ class KelasController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        $kelas->load(['santri', 'pengajar', 'paketBelajar', 'evaluasi', 'presensis' => function ($query) {
+        $kelas->load(['santri', 'pengajar', 'paketBelajar', 'evaluasi', 'raports', 'presensis' => function ($query) {
             $query->orderBy('tanggal', 'asc');
         }]);
 
@@ -115,6 +120,7 @@ class KelasController extends Controller
             'paket_belajar_id' => 'nullable|exists:paket_belajars,id',
             'hari_jam' => 'required|string|max:255',
             'jumlah_pertemuan' => 'required|integer|min:1',
+            'tanggal_mulai' => 'nullable|date',
             'status' => 'required|in:berjalan,menunggu_evaluasi,selesai',
         ]);
 
