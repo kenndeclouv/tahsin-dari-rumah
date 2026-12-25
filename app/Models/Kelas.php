@@ -61,6 +61,24 @@ class Kelas extends Model
             return $this->tanggal_mulai->copy()->startOfDay();
         }
 
+        // Gunakan tanggal absen (presensi) pertama jika ada
+        if (array_key_exists('presensis_min_tanggal', $this->attributes)) {
+            $firstPresensi = $this->attributes['presensis_min_tanggal'];
+            if ($firstPresensi) {
+                return Carbon::parse($firstPresensi)->startOfDay();
+            }
+        } elseif ($this->relationLoaded('presensis')) {
+            $firstPresensi = $this->presensis->min('tanggal');
+            if ($firstPresensi) {
+                return Carbon::parse($firstPresensi)->startOfDay();
+            }
+        } else {
+            $firstPresensi = $this->presensis()->min('tanggal');
+            if ($firstPresensi) {
+                return Carbon::parse($firstPresensi)->startOfDay();
+            }
+        }
+
         return ($this->created_at ?? now())->copy()->startOfDay();
     }
 

@@ -26,6 +26,7 @@ class KelasController extends Controller
         $status = $request->input('status', 'all');
 
         $query = Kelas::with(['santri', 'pengajar', 'paketBelajar', 'raports'])
+            ->withMin('presensis', 'tanggal')
             ->filterByMonthYear('created_at', $bulan, $tahun)
             ->latest();
 
