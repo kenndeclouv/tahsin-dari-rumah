@@ -23,7 +23,7 @@
                             </span>
                         </div>
 
-                        <form action="{{ route('kelas.index') }}" method="GET" class="flex gap-3 items-center">
+                        <form action="{{ route('kelas.index') }}" method="GET" class="flex flex-wrap gap-2 items-center">
                             <div class="relative max-w-xs hidden sm:block">
                                 <label for="search" class="sr-only">Search</label>
                                 <input type="text" name="search" id="search" value="{{ request('search') }}" class="py-2 px-3 ps-9 block w-full border-gray-200 shadow-sm rounded-lg text-sm focus:z-10 focus:border-primary-500 focus:ring-primary-500 disabled:opacity-50 disabled:pointer-events-none" placeholder="Cari santri/pengajar...">
@@ -68,36 +68,40 @@
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Santri</th>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Pengajar</th>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Jadwal</th>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Target Pertemuan</th>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Status</th>
-                                <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Raport 3 Bulan</th>
+                                <th scope="col" class="px-4 py-3 text-start text-xs font-medium text-gray-500 uppercase">Santri</th>
+                                <th scope="col" class="px-4 py-3 text-start text-xs font-medium text-gray-500 uppercase">Pengajar</th>
+                                <th scope="col" class="px-4 py-3 text-start text-xs font-medium text-gray-500 uppercase">Jadwal</th>
+                                <th scope="col" class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Target</th>
+                                <th scope="col" class="px-3 py-3 text-start text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th scope="col" class="px-4 py-3 text-start text-xs font-medium text-gray-500 uppercase">Raport 3 Bulan</th>
                                 @canany(['kelas:edit', 'kelas:delete', 'presensis:create'])
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                                    <th scope="col" class="px-4 py-3 text-end text-xs font-medium text-gray-500 uppercase">Aksi</th>
                                 @endcanany
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             @forelse ($kelasList as $kelasItem)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="block text-sm font-semibold text-gray-800">{{ $kelasItem->santri->nama }}</span>
+                                    <td class="px-4 py-3">
+                                        <span class="block text-sm font-semibold text-gray-800 max-w-[160px] truncate" title="{{ $kelasItem->santri->nama }}">{{ $kelasItem->santri->nama }}</span>
                                         @if(isset($kelasItem->additional_data['nama_paket']))
-                                            <span class="block text-xs text-gray-500 mt-1">{{ $kelasItem->additional_data['nama_paket'] }}</span>
+                                            <span class="block text-xs text-gray-500 mt-0.5 max-w-[160px] truncate">{{ $kelasItem->additional_data['nama_paket'] }}</span>
                                         @endif
                                         @if(isset($kelasItem->additional_data['tipe_kelas']) || isset($kelasItem->additional_data['metode_belajar']))
-                                            <span class="block text-xs text-gray-500 mt-1">
+                                            <span class="block text-xs text-gray-500 mt-0.5 max-w-[160px] truncate">
                                                 {{ $kelasItem->additional_data['tipe_kelas'] ?? '' }} 
                                                 {{ isset($kelasItem->additional_data['metode_belajar']) ? ' - ' . $kelasItem->additional_data['metode_belajar'] : '' }}
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $kelasItem->pengajar->nama }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $kelasItem->hari_jam }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $kelasItem->jumlah_pertemuan }}x</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
+                                    <td class="px-4 py-3 text-sm text-gray-500">
+                                        <span class="block max-w-[140px] truncate" title="{{ $kelasItem->pengajar->nama }}">{{ $kelasItem->pengajar->nama }}</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">
+                                        <span class="block max-w-[140px] truncate" title="{{ $kelasItem->hari_jam }}">{{ $kelasItem->hari_jam }}</span>
+                                    </td>
+                                    <td class="px-3 py-3 text-center whitespace-nowrap text-sm text-gray-500">{{ $kelasItem->jumlah_pertemuan }}x</td>
+                                    <td class="px-3 py-3 whitespace-nowrap">
                                         @if ($kelasItem->status == 'berjalan')
                                             <span class="inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-xs font-medium bg-blue-100 text-blue-800">Berjalan</span>
                                         @elseif ($kelasItem->status == 'menunggu_evaluasi')
@@ -106,7 +110,7 @@
                                             <span class="inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-xs font-medium bg-primary-100 text-primary-800">Selesai</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
+                                    <td class="px-4 py-3 whitespace-nowrap">
                                         @php
                                             $raportStatus = $kelasItem->statusRaport3Bulan();
                                         @endphp
@@ -130,7 +134,7 @@
                                         <span class="block text-[11px] text-gray-400 mt-1">Mulai: {{ $kelasItem->tanggalAwalKelas()->translatedFormat('d M Y') }}</span>
                                     </td>
                                     @canany(['kelas:edit', 'kelas:delete', 'presensis:create'])
-                                        <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <td class="px-4 py-3 whitespace-nowrap text-end text-sm font-medium">
                                             <div class="flex items-center justify-end">
                                                 <x-action-dropdown>
                                                     <a href="{{ route('kelas.show', $kelasItem->id) }}" class="flex items-center gap-x-3 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:outline-none focus:bg-gray-100">
