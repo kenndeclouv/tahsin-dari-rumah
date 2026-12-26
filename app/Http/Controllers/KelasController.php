@@ -52,7 +52,7 @@ class KelasController extends Controller
             }
         }
 
-        $kelasList = $query->get();
+        $kelasList = $query->paginate(15)->withQueryString();
 
         return view('kelas.index', compact('kelasList', 'bulan', 'tahun', 'search', 'status'));
     }

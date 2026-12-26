@@ -19,7 +19,7 @@
                         <div class="flex items-center gap-3">
                             <h2 class="text-xl font-semibold text-gray-800">Daftar Kelas</h2>
                             <span class="inline-flex items-center gap-x-1.5 py-1.5 px-3 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
-                                {{ $kelasList->count() }} Kelas
+                                {{ $kelasList->total() }} Kelas
                             </span>
                         </div>
 
@@ -197,6 +197,12 @@
                             @endforelse
                         </tbody>
                     </table>
+
+                    @if ($kelasList->hasPages())
+                        <div class="px-4 py-3 border-t border-gray-200 bg-gray-50">
+                            {{ $kelasList->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
